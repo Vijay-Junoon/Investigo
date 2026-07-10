@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Investigo | Research Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <!-- Geist Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;display=swap" rel="stylesheet"/>
+    <!-- Marked Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Geist', sans-serif;
+            background-color: #0A0A0A; /* True void background */
+            color: #e5e2e1;
+            overflow-x: hidden;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(18, 18, 18, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .teal-glow {
+            box-shadow: 0 0 25px rgba(45, 212, 191, 0.12);
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #353534;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #859490;
+        }
+        .agent-pulse {
+            animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.03); }
+        }
+        
+        /* Stepper styles */
+        .step-inactive { opacity: 0.4; }
+        .step-active { opacity: 1; font-weight: 600; color: #2dd4bf; }
+        .step-completed { opacity: 0.8; color: #4fdbc8; }
+        
+        /* Markdown rendering styles */
+        .report-view h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 0.5rem;
+            letter-spacing: -0.03em;
+        }
+        .report-view h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2dd4bf;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+        .report-view h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #a855f7;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .report-view p {
+            margin-bottom: 1.2rem;
+            line-height: 1.7;
+            color: #bacac5;
+        }
+        .report-view ul, .report-view ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1.2rem;
+            color: #bacac5;
+        }
+        .report-view li {
+            margin-bottom: 0.4rem;
+        }
+        .report-view a {
+            color: #2dd4bf;
+            text-decoration: underline;
+        }
+        .report-view blockquote {
+            background: rgba(255,255,255,0.02);
+            border-left: 3px solid #2dd4bf;
+            padding: 0.75rem 1.25rem;
+            margin: 1.5rem 0;
+            color: #bacac5;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                background: "#0A0A0A",
+                surface: "#121212",
+                primary: "#2dd4bf", 
+                secondary: "#14b8a6", 
+                "on-surface": "#e5e2e1",
+                "on-surface-variant": "#bacac5",
+                "surface-container-low": "#1c1b1b",
+                "surface-container": "#201f1f",
+                "surface-container-high": "#2a2a2a",
+                "surface-container-highest": "#353534",
+                outline: "#859490",
+                "outline-variant": "#3c4a46"
+              },
+              borderRadius: {
+                DEFAULT: "0.25rem",
+                lg: "0.5rem",
+                xl: "0.75rem",
+                "2xl": "1rem",
+                "3xl": "1.5rem",
+                full: "9999px"
+              },
+              spacing: {
+                gutter: "24px",
+                unit: "4px",
+                "margin-desktop": "40px",
+                "container-max": "1200px",
+                "sidebar-width": "280px",
+                "margin-mobile": "16px"
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface">
+    <!-- TopAppBar -->
+    <header class="fixed top-0 w-full z-50 bg-[#121212]/80 backdrop-blur-xl border-b border-white/5 shadow-sm flex items-center justify-between px-margin-desktop h-20">
+        <div class="flex items-center gap-8">
+            <span class="font-bold text-2xl tracking-tighter text-primary cursor-pointer" onclick="resetToWelcome()">Investigo</span>
+            <!-- Active Search Input in header (hidden on welcome) -->
+            <div id="headerSearchContainer" class="hidden md:flex items-center gap-2 bg-white/5 px-4 py-2 rounded-full border border-white/10 w-96 transition-all duration-300">
+                <span class="material-symbols-outlined text-on-surface-variant text-sm">search</span>
+                <input id="headerQueryInput" class="bg-transparent border-none focus:ring-0 text-sm w-full text-on-surface placeholder:text-on-surface-variant" placeholder="Start new investigation..." type="text" onkeydown="handleHeaderSearch(event)"/>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <button id="downloadPdfBtn" class="bg-primary text-[#003731] px-6 py-2.5 rounded-full font-semibold text-xs uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed disabled:scale-100" onclick="downloadPdf()" disabled>
+                Download PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- SideNavBar -->
+    <aside class="fixed left-0 top-0 h-full w-sidebar-width bg-surface-container-low/60 backdrop-blur-2xl border-r border-white/5 shadow-2xl flex flex-col py-8 z-40 pt-28">
+        <div class="px-6 mb-8">
+            <h2 class="text-lg font-semibold text-primary tracking-tight">Research Agenda</h2>
+            <p id="agendaSubtext" class="text-xs text-on-surface-variant opacity-70">No active research</p>
+        </div>
+
+        <!-- Investigation Stepper -->
+        <div class="px-6 mb-6">
+            <div class="bg-white/[0.02] border border-white/5 rounded-xl p-4 space-y-3.5">
+                <div id="step-planning" class="flex items-center gap-3 text-xs step-inactive">
+                    <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center font-bold text-[10px]">1</span>
+                    <span>Planning Topics</span>
+                </div>
+                <div id="step-searching" class="flex items-center gap-3 text-xs step-inactive">
+                    <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center font-bold text-[10px]">2</span>
+                    <span>Tavily Searching</span>
+                </div>
+                <div id="step-normalizing" class="flex items-center gap-3 text-xs step-inactive">
+                    <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center font-bold text-[10px]">3</span>
+                    <span>LLM Synthesizing</span>
+                </div>
+                <div id="step-compiling" class="flex items-center gap-3 text-xs step-inactive">
+                    <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center font-bold text-[10px]">4</span>
+                    <span>Compiling Report</span>
+                </div>
+                <div id="step-completed" class="flex items-center gap-3 text-xs step-inactive">
+                    <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center font-bold text-[10px]">5</span>
+                    <span>Dossier Complete</span>
+                </div>
+                <!-- Progress Line -->
+                <div class="h-[2px] w-full bg-white/5 rounded-full overflow-hidden mt-2">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-primary to-secondary w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investigation Agenda (Planned subtopics) -->
+        <div class="px-6 flex-1 flex flex-col min-h-0">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-2">Investigation Agenda</div>
+            <div id="agendaList" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+                <div class="text-xs text-on-surface-variant italic opacity-60">Agenda will generate on search.</div>
+            </div>
+        </div>
+
+        <!-- Terminal Logs Panel (Collapsible style in sidebar) -->
+        <div class="px-6 mt-4 border-t border-white/5 pt-4">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-2">
+                <span>Agent Terminal</span>
+                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+            </div>
+            <div id="consoleBody" class="h-32 bg-black/40 border border-white/5 rounded-lg p-2 font-mono text-[9px] text-primary/80 overflow-y-auto space-y-1 select-text">
+                <div class="opacity-40">// System terminal initialized.</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="ml-sidebar-width pt-28 px-margin-desktop pb-32 min-h-screen">
+        <div class="max-w-container-max mx-auto">
+            
+            <!-- State: Welcome Screen -->
+            <section id="state-welcome" class="mt-12 text-center py-16">
+                <h1 class="text-4xl md:text-5xl font-semibold mb-6 tracking-tighter max-w-2xl mx-auto leading-tight">
+                    Accelerate your knowledge with AI-driven discovery.
+                </h1>
+                <p class="text-on-surface-variant text-sm md:text-base max-w-xl mx-auto mb-10 opacity-80">
+                    Submit a research topic. Investigo decomposes it, fetches live references via Tavily, normalizes findings, and drafts a comprehensive dossier.
+                </p>
+                <div class="relative max-w-2xl mx-auto group">
+                    <div class="absolute inset-y-0 left-6 flex items-center pointer-events-none">
+                        <span class="material-symbols-outlined text-primary opacity-50 group-focus-within:opacity-100 transition-opacity">auto_awesome</span>
+                    </div>
+                    <input id="queryInput" class="w-full bg-[#1c1b1b]/50 border border-white/5 rounded-2xl py-5 pl-16 pr-24 text-base text-on-surface placeholder:text-on-surface-variant focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-all shadow-2xl glass-card outline-none" placeholder="Enter a research topic to begin your investigation..." type="text" onkeydown="handleWelcomeSearch(event)"/>
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
+                        <span class="hidden sm:inline-flex items-center gap-1 bg-white/5 px-2 py-1 rounded border border-white/10 text-[9px] text-on-surface-variant">
+                            <kbd>Enter</kbd>
+                        </span>
+                        <button class="bg-primary text-[#003731] font-semibold text-xs px-4 py-2 rounded-lg hover:opacity-90 active:scale-95 transition-all" onclick="startResearch()">
+                            Go
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- State: Pipeline Loading / Run Progress -->
+            <section id="state-loading" class="hidden py-24 flex flex-col items-center justify-center text-center gap-6" style="display: none;">
+                <div class="relative">
+                    <div class="w-16 h-16 rounded-full border-4 border-white/5 border-t-primary animate-spin"></div>
+                    <span class="material-symbols-outlined absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary text-xl">auto_awesome</span>
+                </div>
+                <div>
+                    <h3 id="loaderStatus" class="text-lg font-semibold text-primary mb-1">Decomposing Query...</h3>
+                    <p class="text-xs text-on-surface-variant">The research agents are gathering resources. Please monitor logs on the left.</p>
+                </div>
+            </section>
+
+            <!-- State: Completed Research Workspace -->
+            <div id="state-completed-workspace" class="hidden space-y-8" style="display: none;">
+                <!-- Tab Headers -->
+                <div class="flex gap-2 border-b border-white/5 pb-2">
+                    <button id="tab-report" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all" onclick="switchTab('report')">Compiled Report</button>
+                    <button id="tab-synthesis" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all" onclick="switchTab('synthesis')">Topic Deep Dives</button>
+                    <button id="tab-evidence" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all" onclick="switchTab('evidence')">Retrieved Sources</button>
+                </div>
+
+                <!-- Pane Container -->
+                <div class="min-h-[500px]">
+                    <!-- Tab 1: Compiled Report -->
+                    <div id="pane-report" class="tab-pane space-y-8">
+                        <div class="glass-card rounded-3xl p-8 md:p-12 relative overflow-hidden">
+                            <!-- Background glow decoration -->
+                            <div class="absolute top-0 right-0 w-96 h-96 bg-primary/5 blur-[120px] rounded-full -mr-48 -mt-48 pointer-events-none"></div>
+                            
+                            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12">
+                                <!-- Left Column: Core Synthesized Markdown Report -->
+                                <div class="lg:col-span-8">
+                                    <div id="reportMarkdown" class="report-view">
+                                        <!-- Rendered Markdown will insert here -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Right Column: Related metadata and sidebar insights -->
+                                <div class="lg:col-span-4 space-y-6">
+                                    <!-- Agent Insights -->
+                                    <div class="p-6 rounded-2xl bg-primary/5 border border-primary/10 teal-glow">
+                                        <div class="flex items-center gap-3 mb-3">
+                                            <span class="material-symbols-outlined text-primary">lightbulb</span>
+                                            <h4 class="text-[10px] font-bold uppercase tracking-widest text-primary">Agent Insights</h4>
+                                        </div>
+                                        <p class="text-xs text-on-surface italic leading-relaxed mb-3">
+                                            "Investigation complete. I have structured the main findings on this query. You can download the PDF summary dossier in the top menu or submit a follow-up question."
+                                        </p>
+                                    </div>
+                                    
+                                    <!-- Key Cites -->
+                                    <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/5">
+                                        <h4 class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-4">Top Citations</h4>
+                                        <ul id="topCitationsList" class="space-y-4">
+                                            <!-- Dynamically generated citations -->
+                                        </ul>
+                                    </div>
+
+                                    <!-- Research Tags -->
+                                    <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/5">
+                                        <h4 class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-3">Research Tags</h4>
+                                        <div id="researchTagsContainer" class="flex flex-wrap gap-2">
+                                            <!-- Dynamic badges -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Topic Deep Dive Cards -->
+                    <div id="pane-synthesis" class="tab-pane hidden space-y-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h2 class="text-xl font-semibold">Subtopic Syntheses</h2>
+                        </div>
+                        <div id="synthesisContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Cards will inject here -->
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Retrieved Evidence Table -->
+                    <div id="pane-evidence" class="tab-pane hidden space-y-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <h2 class="text-xl font-semibold">Verified Web Resources</h2>
+                        </div>
+                        <div class="overflow-x-auto bg-white/[0.02] border border-white/5 rounded-2xl">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-white/5 text-on-surface-variant uppercase tracking-wider font-semibold border-b border-white/10">
+                                        <th class="p-4 w-1/4">Topic</th>
+                                        <th class="p-4 w-1/4">Resource</th>
+                                        <th class="p-4 w-[12%]">Relevance</th>
+                                        <th class="p-4 w-[38%]">Content Context</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="evidenceBody" class="divide-y divide-white/5">
+                                    <!-- Table contents -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- The Research Agent (Floating Agent / Follow-up Panel) -->
+    <div id="floatingAgentBar" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 w-full max-w-xl px-4 hidden transition-all duration-300">
+        <div class="glass-card rounded-full p-2 flex items-center gap-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 group focus-within:border-primary/50 transition-all">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center agent-pulse relative">
+                <span class="material-symbols-outlined text-[#003731] text-lg">bolt</span>
+                <div class="absolute inset-0 rounded-full bg-primary blur-md opacity-20"></div>
+            </div>
+            <input id="floatingQueryInput" class="flex-1 bg-transparent border-none focus:ring-0 text-sm py-2 placeholder:text-on-surface-variant text-on-surface outline-none" placeholder="Ask your agent a follow-up question..." type="text" onkeydown="handleFloatingSearch(event)"/>
+            <button class="bg-white/5 p-2.5 rounded-full hover:bg-white/10 transition-colors text-on-surface-variant hover:text-primary" onclick="submitFollowUp()">
+                <span class="material-symbols-outlined text-sm">send</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Background Atmospheric Effect -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute top-[20%] left-[10%] w-[500px] h-[500px] bg-primary/5 rounded-full blur-[150px]"></div>
+        <div class="absolute bottom-[10%] right-[5%] w-[400px] h-[400px] bg-[#a855f7]/5 rounded-full blur-[130px]"></div>
+    </div>
+
+    <script>
+        let currentTab = 'report';
+        let pollInterval = null;
+        let runningQuery = false;
+        let lastLogCount = 0;
+
+        function resetToWelcome() {
+            if (runningQuery) return;
+            document.getElementById('state-completed-workspace').style.display = 'none';
+            document.getElementById('state-loading').style.display = 'none';
+            document.getElementById('state-welcome').style.display = 'block';
+            document.getElementById('floatingAgentBar').classList.add('hidden');
+            document.getElementById('headerSearchContainer').classList.add('hidden');
+            document.getElementById('downloadPdfBtn').disabled = true;
+            document.getElementById('queryInput').value = '';
+            document.getElementById('headerQueryInput').value = '';
+            
+            // Clear Agenda subtext & lists
+            document.getElementById('agendaSubtext').innerText = "No active research";
+            document.getElementById('agendaList').innerHTML = '<div class="text-xs text-on-surface-variant italic opacity-60">Agenda will generate on search.</div>';
+            resetStepper();
+        }
+
+        function resetStepper() {
+            document.getElementById('progressBar').style.width = '0%';
+            ['planning', 'searching', 'normalizing', 'compiling', 'completed'].forEach(s => {
+                const el = document.getElementById(`step-${s}`);
+                if (el) el.className = 'flex items-center gap-3 text-xs step-inactive';
+            });
+        }
+
+        function handleWelcomeSearch(event) {
+            if (event.key === 'Enter') startResearch();
+        }
+
+        function handleHeaderSearch(event) {
+            if (event.key === 'Enter') {
+                const val = document.getElementById('headerQueryInput').value.trim();
+                if (val) {
+                    document.getElementById('queryInput').value = val;
+                    startResearch();
+                }
+            }
+        }
+
+        function handleFloatingSearch(event) {
+            if (event.key === 'Enter') submitFollowUp();
+        }
+
+        function submitFollowUp() {
+            const val = document.getElementById('floatingQueryInput').value.trim();
+            if (val) {
+                document.getElementById('queryInput').value = val;
+                document.getElementById('floatingQueryInput').value = '';
+                startResearch();
+            }
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            // Update tab styles
+            document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+                btn.className = "px-5 py-2.5 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all";
+            });
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "px-5 py-2.5 rounded-lg text-sm font-semibold text-[#003731] bg-primary shadow-lg transition-all";
+            }
+
+            // Update panes
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.add('hidden');
+            });
+            const activePane = document.getElementById(`pane-${tabId}`);
+            if (activePane) {
+                activePane.classList.remove('hidden');
+            }
+        }
+
+        async function startResearch() {
+            const query = document.getElementById('queryInput').value.trim();
+            if (!query) return;
+
+            runningQuery = true;
+            document.getElementById('downloadPdfBtn').disabled = true;
+            
+            // UI views transition
+            document.getElementById('state-welcome').style.display = 'none';
+            document.getElementById('state-completed-workspace').style.display = 'none';
+            document.getElementById('state-loading').style.display = 'flex';
+            document.getElementById('floatingAgentBar').classList.add('hidden');
+            document.getElementById('headerSearchContainer').classList.add('hidden');
+            
+            // Reset agenda & console logs
+            document.getElementById('agendaSubtext').innerText = "Investigating...";
+            document.getElementById('agendaList').innerHTML = '';
+            document.getElementById('consoleBody').innerHTML = '<div class="opacity-40">// Starting AI Agentic Research...</div>';
+            lastLogCount = 0;
+            resetStepper();
+
+            try {
+                const response = await fetch('/api/research', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.detail || 'Could not launch research.');
+                }
+
+                pollInterval = setInterval(pollStatus, 1500);
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+                resetToWelcome();
+            }
+        }
+
+        async function pollStatus() {
+            try {
+                const response = await fetch('/api/status');
+                if (!response.ok) return;
+
+                const data = await response.json();
+                
+                updateStepper(data.status, data.progress);
+                updateLogs(data.logs);
+                updateAgenda(data.tasks);
+
+                // Update Loading UI messages
+                if (data.status === 'planning') {
+                    document.getElementById('loaderStatus').innerText = "Planning: Generating research subtopics...";
+                } else if (data.status === 'searching') {
+                    document.getElementById('loaderStatus').innerText = `Searching: Executing Tavily queries (${data.evidence_count} results)...`;
+                } else if (data.status === 'normalizing') {
+                    document.getElementById('loaderStatus').innerText = `Synthesis: Condensing information (${data.normalized_count}/${data.tasks.length} topics)...`;
+                } else if (data.status === 'compiling') {
+                    document.getElementById('loaderStatus').innerText = "Compiling: Generating structured markdown dossier...";
+                } else if (data.status === 'pdf_generation') {
+                    document.getElementById('loaderStatus').innerText = "Finishing: Rendering PDF report layout...";
+                }
+
+                if (data.status === 'completed') {
+                    clearInterval(pollInterval);
+                    document.getElementById('agendaSubtext').innerText = "Dossier Compiled";
+                    await renderResults();
+                } else if (data.status === 'failed') {
+                    clearInterval(pollInterval);
+                    alert("Critical Error: Pipeline halted. Check terminal console.");
+                    resetToWelcome();
+                }
+            } catch (err) {
+                console.error("Polling error:", err);
+            }
+        }
+
+        function updateStepper(status, progress) {
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            const steps = ['planning', 'searching', 'normalizing', 'compiling', 'completed'];
+            const currentIdx = steps.indexOf(status);
+
+            steps.forEach((s, idx) => {
+                const el = document.getElementById(`step-${s}`);
+                if (!el) return;
+
+                if (idx < currentIdx) {
+                    el.className = 'flex items-center gap-3 text-xs step-completed';
+                } else if (idx === currentIdx) {
+                    el.className = 'flex items-center gap-3 text-xs step-active';
+                } else {
+                    el.className = 'flex items-center gap-3 text-xs step-inactive';
+                }
+            });
+            
+            if (status === 'completed') {
+                document.getElementById('step-completed').className = 'flex items-center gap-3 text-xs step-completed';
+            }
+        }
+
+        function updateLogs(logs) {
+            const box = document.getElementById('consoleBody');
+            if (logs.length > lastLogCount) {
+                for (let i = lastLogCount; i < logs.length; i++) {
+                    const el = document.createElement('div');
+                    const text = logs[i];
+                    el.innerText = text;
+                    if (text.includes('⚠️') || text.includes('FAILURE') || text.includes('credits') || text.includes('rate limit')) {
+                        el.className = 'text-[#2dd4bf] font-semibold';
+                    }
+                    box.appendChild(el);
+                }
+                lastLogCount = logs.length;
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        function updateAgenda(tasks) {
+            const list = document.getElementById('agendaList');
+            if (tasks.length > 0 && list.querySelector('.italic')) {
+                list.innerHTML = '';
+            }
+            if (tasks.length > list.children.length) {
+                for (let i = list.children.length; i < tasks.length; i++) {
+                    const el = document.createElement('div');
+                    el.className = "flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs hover:border-primary/20 transition-all";
+                    el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_#2dd4bf]"></span>
+                                    <span class="truncate text-on-surface">${tasks[i]}</span>`;
+                    list.appendChild(el);
+                }
+            }
+        }
+
+        async function renderResults() {
+            try {
+                const response = await fetch('/api/report');
+                if (!response.ok) throw new Error("Fetch failed.");
+
+                const data = await response.json();
+
+                // 1. Render Markdown Report
+                document.getElementById('reportMarkdown').innerHTML = marked.parse(data.report || '# Synthesis Dossier Empty');
+
+                // 2. Render Deep Dives
+                const container = document.getElementById('synthesisContainer');
+                container.innerHTML = '';
+                
+                data.normalized_evidence.forEach((norm, index) => {
+                    const card = document.createElement('div');
+                    card.className = "glass-card rounded-2xl p-6 hover:-translate-y-1 hover:border-primary/20 transition-all duration-300";
+                    
+                    let keypoints = '';
+                    if (norm.keypoints && norm.keypoints.length > 0) {
+                        keypoints = `
+                            <ul class="list-disc pl-5 text-xs text-on-surface-variant/80 space-y-1 mb-4 leading-relaxed">
+                                ${norm.keypoints.map(kp => `<li>${kp}</li>`).join('')}
+                            </ul>
+                        `;
+                    }
+                    
+                    const citations = data.evidence.filter(e => e.task === norm.task);
+                    let citesList = '';
+                    if (citations.length > 0) {
+                        citesList = `
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                ${citations.slice(0, 3).map(c => `
+                                    <a class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[9px] text-on-surface-variant hover:text-primary hover:border-primary/30 transition-all flex items-center gap-1" href="${c.url}" target="_blank">
+                                        <span class="material-symbols-outlined text-[10px]">link</span>
+                                        ${c.title.length > 22 ? c.title.slice(0, 20) + '...' : c.title}
+                                    </a>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                    
+                    const isError = norm.summary.includes('credits') || norm.summary.includes('rate limit') || norm.summary.includes('LLM error') || norm.summary.includes('Unable to generate summary');
+                    const summaryColorClass = isError ? 'text-[#2dd4bf] font-medium' : 'text-on-surface-variant';
+                    
+                    card.innerHTML = `
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-[9px] font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full uppercase tracking-wider">Subtopic ${index+1}</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-[#38bdf8] mb-2">${norm.task}</h3>
+                        <p class="text-xs ${summaryColorClass} mb-4 leading-relaxed">${norm.summary}</p>
+                        ${keypoints}
+                        ${citesList}
+                    `;
+                    container.appendChild(card);
+                });
+
+                // 3. Render Table
+                const tbody = document.getElementById('evidenceBody');
+                tbody.innerHTML = '';
+                data.evidence.forEach(ev => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-white/[0.01] transition-colors border-b border-white/5";
+                    
+                    const scoreColor = ev.score > 0.85 ? 'text-primary' : 'text-on-surface-variant';
+                    
+                    tr.innerHTML = `
+                        <td class="p-4 font-medium">${ev.task}</td>
+                        <td class="p-4">
+                            <a class="text-primary hover:underline font-medium inline-flex items-center gap-1" href="${ev.url}" target="_blank">
+                                <span>${ev.title}</span>
+                                <span class="material-symbols-outlined text-[10px]">open_in_new</span>
+                            </a>
+                        </td>
+                        <td class="p-4 font-mono ${scoreColor}">${ev.score.toFixed(3)}</td>
+                        <td class="p-4 text-on-surface-variant/80 leading-relaxed">${ev.content}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // 4. Render Citations on Right Sidebar (Report Tab)
+                const citesList = document.getElementById('topCitationsList');
+                citesList.innerHTML = '';
+                const uniqueCites = [];
+                const seenUrls = new Set();
+                
+                data.evidence.forEach(ev => {
+                    if (!seenUrls.has(ev.url)) {
+                        seenUrls.add(ev.url);
+                        uniqueCites.push(ev);
+                    }
+                });
+
+                if (uniqueCites.length > 0) {
+                    uniqueCites.slice(0, 4).forEach(cit => {
+                        const li = document.createElement('li');
+                        li.className = "flex items-start gap-3 text-xs group";
+                        li.innerHTML = `
+                            <span class="material-symbols-outlined text-on-surface-variant text-sm mt-0.5 group-hover:text-primary transition-colors">article</span>
+                            <div class="min-w-0">
+                                <a href="${cit.url}" target="_blank" class="block font-medium truncate text-on-surface hover:text-primary transition-colors">${cit.title}</a>
+                                <span class="text-[9px] text-on-surface-variant">Relevance score: ${cit.score.toFixed(3)}</span>
+                            </div>
+                        `;
+                        citesList.appendChild(li);
+                    });
+                } else {
+                    citesList.innerHTML = '<li class="text-xs text-on-surface-variant italic">No citations retrieved.</li>';
+                }
+
+                // 5. Render Tags (Report Tab)
+                const tagsBox = document.getElementById('researchTagsContainer');
+                tagsBox.innerHTML = '';
+                const uniqueTags = [...new Set(data.tasks.map(t => t.split(' ')[0]))].filter(t => t.length > 3);
+                if (uniqueTags.length > 0) {
+                    uniqueTags.slice(0, 6).forEach(tag => {
+                        const span = document.createElement('span');
+                        span.className = "px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[9px] font-semibold tracking-wide uppercase border border-primary/20";
+                        span.innerText = tag;
+                        tagsBox.appendChild(span);
+                    });
+                } else {
+                    tagsBox.innerHTML = '<span class="text-xs text-on-surface-variant italic">No tags.</span>';
+                }
+
+                // Transition screen views
+                document.getElementById('state-loading').style.display = 'none';
+                document.getElementById('state-completed-workspace').style.display = 'block';
+                document.getElementById('floatingAgentBar').classList.remove('hidden');
+                document.getElementById('headerSearchContainer').classList.remove('hidden');
+                document.getElementById('downloadPdfBtn').disabled = false;
+                
+                // Show default pane
+                switchTab(currentTab);
+
+            } catch (err) {
+                console.error("Display error:", err);
+                alert("Failed to render results. Check console.");
+            } finally {
+                runningQuery = false;
+            }
+        }
+
+        async function downloadPdf() {
+            try {
+                const response = await fetch('/api/download-pdf');
+                if (!response.ok) throw new Error("Failed to download PDF.");
+                const blob = await response.blob();
+                
+                const queryVal = document.getElementById('queryInput').value.trim() || 'report';
+                const safeQuery = queryVal.replace(/[^a-zA-Z0-9]/g, '_');
+                const filename = `research_${safeQuery}.pdf`;
+                
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } catch (err) {
+                console.error(err);
+                alert("Download failed: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

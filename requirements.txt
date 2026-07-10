@@ -1,0 +1,10 @@
+langchain
+langgraph
+tavily-python
+dotenv
+deepagents
+langchain_groq
+langchain-openai
+fastapi
+uvicorn
+reportlab
