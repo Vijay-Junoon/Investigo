@@ -36,7 +36,7 @@ class NumberedCanvas(canvas.Canvas):
         self.saveState()
         
         # Colors
-        navy = colors.HexColor('#0f172a')
+        navy = colors.HexColor('#134e4a')
         border_grey = colors.HexColor('#e2e8f0')
         text_grey = colors.HexColor('#64748b')
         
@@ -44,7 +44,7 @@ class NumberedCanvas(canvas.Canvas):
         # Header (Y = 750)
         self.setFont("Helvetica-Bold", 8)
         self.setFillColor(navy)
-        self.drawString(54, 752, "AI RESEARCH AGENT SUMMARY REPORT")
+        self.drawString(54, 752, "INVESTIGO SUMMARY REPORT")
         
         self.setFont("Helvetica", 8)
         self.setFillColor(text_grey)
@@ -78,8 +78,8 @@ def generate_pdf(state: State, filepath: str):
     )
     
     # Theme Palette
-    c_primary = colors.HexColor('#1e1b4b')  # Indigo / Deep navy
-    c_secondary = colors.HexColor('#4f46e5') # Bright Indigo
+    c_primary = colors.HexColor('#115e59')  # Teal 800 (Deep Teal)
+    c_secondary = colors.HexColor('#0f766e') # Teal 700 (Medium Teal)
     c_text = colors.HexColor('#1e293b')      # Slate dark text
     c_muted = colors.HexColor('#64748b')     # Slate gray
     
@@ -192,7 +192,7 @@ def generate_pdf(state: State, filepath: str):
     story.append(Spacer(1, 20))
     
     story.append(Paragraph(f"Research Dossier:<br/>{state.query}", styles['CoverTitle']))
-    story.append(Paragraph("A comprehensive synthesis compiled by the Agentic Search & Synthesizer Pipeline.", styles['CoverSubtitle']))
+    story.append(Paragraph("A comprehensive synthesis compiled by the INVESTIGO.", styles['CoverSubtitle']))
     
     story.append(Spacer(1, 150))
     
@@ -200,7 +200,7 @@ def generate_pdf(state: State, filepath: str):
         [Paragraph(f"<b>Query:</b> {state.query}", styles['CoverMeta'])],
         [Paragraph(f"<b>Date:</b> {datetime.datetime.now().strftime('%B %d, %Y')}", styles['CoverMeta'])],
         [Paragraph("<b>Status:</b> Research Compiled Successfully", styles['CoverMeta'])],
-        [Paragraph("<b>Framework:</b> Antigravity AI Agent Engine", styles['CoverMeta'])],
+        [Paragraph("<b>Framework:</b> Investigo", styles['CoverMeta'])],
     ]
     meta_table = Table(meta_data, colWidths=[400])
     meta_table.setStyle(TableStyle([
@@ -243,8 +243,8 @@ def generate_pdf(state: State, filepath: str):
         summary_p = Paragraph(norm.summary, styles['CalloutText'])
         callout_table = Table([[summary_p]], colWidths=[490])
         callout_table.setStyle(TableStyle([
-            ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#f8fafc')),
-            ('BOX', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
+            ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#f0fdfa')),
+            ('BOX', (0,0), (-1,-1), 0.5, colors.HexColor('#ccfbf1')),
             ('LINELEFT', (0,0), (0,-1), 3.0, c_secondary),
             ('TOPPADDING', (0,0), (-1,-1), 8),
             ('BOTTOMPADDING', (0,0), (-1,-1), 8),
@@ -266,7 +266,7 @@ def generate_pdf(state: State, filepath: str):
             topic_story.append(Spacer(1, 4))
             topic_story.append(Paragraph("<b>Verified Sources:</b>", styles['Body']))
             for ev in topic_ev[:3]: # top 3 references
-                source_html = f"• <font color='#4f46e5'><a href='{ev.url}'><u>{ev.title}</u></a></font> (Score: {ev.score:.2f})"
+                source_html = f"• <font color='#0f766e'><a href='{ev.url}'><u>{ev.title}</u></a></font> (Score: {ev.score:.2f})"
                 topic_story.append(Paragraph(source_html, styles['Citation']))
                 
         topic_story.append(Spacer(1, 15))
