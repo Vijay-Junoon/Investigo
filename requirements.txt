@@ -8,3 +8,5 @@ langchain-openai
 fastapi
 uvicorn
 reportlab
+python-pptx
+redis[hiredis]

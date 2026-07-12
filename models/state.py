@@ -15,12 +15,19 @@ class NormalizedEvidence(BaseModel):
   summary: str = ""
   keypoints: list = Field(default_factory=list)
 
+class Slide(BaseModel):
+  title: str = ""
+  content: list[str] = Field(default_factory=list)
+  speaker_notes: str = ""
+  layout: str = "content" # title, content, split, highlights, conclusion
+
 class State(BaseModel):
   query: str = ""
   tasks: list[str] = Field(default_factory=list)
   evidence: list[Evidence] = Field(default_factory=list)
   normalized_evidence: list[NormalizedEvidence] = Field(default_factory=list)
   report: str = ""
+  presentation: list[Slide] = Field(default_factory=list)
   status: str = "idle" # idle, planning, searching, normalizing, compiling, completed, failed
   logs: list[str] = Field(default_factory=list)
   progress: float = 0.0 # 0.0 to 100.0

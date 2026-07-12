@@ -2,6 +2,9 @@ from langchain.agents import create_agent
 from dotenv import load_dotenv
 from models.state import State
 import os
+import hashlib
+
+from cache.redis import redis_client
 
 load_dotenv()
 
@@ -65,6 +68,8 @@ Return ONLY the Markdown content. Do not wrap the output in triple backticks. Do
         response = agent.invoke({"messages": prompt})
         state.report = response['messages'][-1].content
         print(f"Compiler: Compiled a report of {len(state.report)} characters.")
+        redis_query = hashlib.sha256(state.query.encode()).hexdigest()
+        redis_client.set(redis_query,state.report)
     except Exception as e:
         print(f"Compiler: Error compiling report: {e}")
         err_str = str(e)

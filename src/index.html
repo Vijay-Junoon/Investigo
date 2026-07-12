@@ -159,10 +159,28 @@
             </div>
         </div>
         
-        <div class="flex items-center gap-6">
+        <div class="flex items-center gap-4">
             <button id="downloadPdfBtn" class="bg-primary text-[#003731] px-6 py-2.5 rounded-full font-semibold text-xs uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed disabled:scale-100" onclick="downloadPdf()" disabled>
                 Download PDF
             </button>
+            <div class="relative inline-block text-left" id="downloadPresentationDropdown">
+                <button id="downloadPptBtn" class="bg-white/5 border border-white/10 text-on-surface px-6 py-2.5 rounded-full font-semibold text-xs uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed disabled:scale-100 flex items-center gap-1.5" onclick="toggleDownloadDropdown()" disabled>
+                    Download Slides
+                    <span class="material-symbols-outlined text-[14px]">arrow_drop_down</span>
+                </button>
+                <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-[#1c1b1b] border border-white/10 shadow-2xl z-50 overflow-hidden">
+                    <div class="py-1">
+                        <button class="w-full text-left px-4 py-3 text-xs text-on-surface-variant hover:text-white hover:bg-white/5 flex items-center gap-2" onclick="downloadPptx(); closeDownloadDropdown()">
+                            <span class="material-symbols-outlined text-sm text-primary">slideshow</span>
+                            Download as PPT
+                        </button>
+                        <button class="w-full text-left px-4 py-3 text-xs text-on-surface-variant hover:text-white hover:bg-white/5 flex items-center gap-2 border-t border-white/5" onclick="downloadHtmlPresentation(); closeDownloadDropdown()">
+                            <span class="material-symbols-outlined text-sm text-primary">html</span>
+                            Download HTML Slides
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -382,6 +400,8 @@
             document.getElementById('floatingAgentBar').classList.add('hidden');
             document.getElementById('headerSearchContainer').classList.add('hidden');
             document.getElementById('downloadPdfBtn').disabled = true;
+            document.getElementById('downloadPptBtn').disabled = true;
+            closeDownloadDropdown();
             document.getElementById('queryInput').value = '';
             document.getElementById('headerQueryInput').value = '';
             
@@ -453,6 +473,8 @@
 
             runningQuery = true;
             document.getElementById('downloadPdfBtn').disabled = true;
+            document.getElementById('downloadPptBtn').disabled = true;
+            closeDownloadDropdown();
             
             // UI views transition
             document.getElementById('state-welcome').style.display = 'none';
@@ -715,6 +737,7 @@
                 document.getElementById('floatingAgentBar').classList.remove('hidden');
                 document.getElementById('headerSearchContainer').classList.remove('hidden');
                 document.getElementById('downloadPdfBtn').disabled = false;
+                document.getElementById('downloadPptBtn').disabled = false;
                 
                 // Show default pane
                 switchTab(currentTab);
@@ -727,30 +750,40 @@
             }
         }
 
-        async function downloadPdf() {
-            try {
-                const response = await fetch('/api/download-pdf');
-                if (!response.ok) throw new Error("Failed to download PDF.");
-                const blob = await response.blob();
-                
-                const queryVal = document.getElementById('queryInput').value.trim() || 'report';
-                const safeQuery = queryVal.replace(/[^a-zA-Z0-9]/g, '_');
-                const filename = `research_${safeQuery}.pdf`;
-                
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                
-                window.URL.revokeObjectURL(url);
-                document.body.removeChild(a);
-            } catch (err) {
-                console.error(err);
-                alert("Download failed: " + err.message);
+        function downloadPdf() {
+            window.location.href = '/api/download-pdf';
+        }
+
+        function downloadPptx() {
+            window.location.href = '/api/download-pptx';
+        }
+
+        function downloadHtmlPresentation() {
+            window.location.href = '/api/download-html-presentation';
+        }
+
+        function toggleDownloadDropdown() {
+            const menu = document.getElementById('dropdownMenu');
+            if (menu) {
+                menu.classList.toggle('hidden');
             }
         }
+
+        function closeDownloadDropdown() {
+            const menu = document.getElementById('dropdownMenu');
+            if (menu) {
+                menu.classList.add('hidden');
+            }
+        }
+
+        // Close dropdown when clicking outside
+        window.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('downloadPresentationDropdown');
+            const menu = document.getElementById('dropdownMenu');
+            if (dropdown && !dropdown.contains(e.target)) {
+                if (menu) menu.classList.add('hidden');
+            }
+        });
     </script>
 </body>
 </html>
