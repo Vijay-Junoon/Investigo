@@ -25,14 +25,14 @@ The system utilizes a centralized orchestrator to coordinate information flow be
 
 Investigo is fully operational with the following core modules:
 
-### 1. Modern Glassmorphic UI Dashboard (`src/index.html`)
+### 1. UI Dashboard
 * **True Void Dark Mode:** Premium, responsive dashboard with a deep black theme (`#0A0A0A`), glassmorphism panels, teal accent glows (`#2dd4bf`), and custom micro-animations (e.g., active agent pulsing).
 * **Real-Time Progress Tracking:** Live status indicators, a smooth progress bar (0% to 100%), and an interactive console streaming execution log timestamps.
 * **In-Browser Markdown Renderer:** Dynamically parses and renders the compiled markdown dossier utilizing `marked.min.js` with bespoke styling for headings, lists, links, blockquotes, and tables.
 * **Sources & Citations Tab:** Displays a clean list of all gathered web references with title links, URLs, and custom relevance scores.
 * **One-Click PDF Download:** Immediate access to download the final formatted PDF document directly from the dashboard.
 
-### 2. Multi-Agent Pipeline Engine (`src/server.py`)
+### 2. Multi-Agent Pipeline Engine 
 Orchestrates a robust 5-phase execution flow running asynchronously in the background:
 * **Phase 1: Planning Agent ([planner.py](file:///c:/Users/vijay/Desktop/Research%20Agent/src/agents/planner.py))**
   * Uses **Groq's Llama 3.3-70B** to break down research queries into 8 to 20 distinct, non-overlapping noun-phrase topics suited for web queries.
@@ -49,10 +49,6 @@ Orchestrates a robust 5-phase execution flow running asynchronously in the backg
   * Leverages **ReportLab** to generate styled, print-ready PDF reports.
   * Incorporates a custom two-pass `NumberedCanvas` to draw dynamic "Page X of Y" footers and top running headers (suppressed on the cover page).
   * Features a corporate Deep Teal color scheme (`#115e59` / `#0f766e`) with styled cover page metadata blocks, executive overview summaries, and shaded citation tables.
-
-### 3. Demo Intercept Mode
-* To enable instant evaluation without active API keys or web request latencies, entering the query `"drug discovery using machine learning"` triggers a mock run.
-* This mode loads pre-cached web evidence (`evidence.json`) and demonstrates the full planning, searching, normalizing, compiling, and PDF generation steps in seconds.
 
 ---
 
