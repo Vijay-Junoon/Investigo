@@ -23,6 +23,9 @@ app = FastAPI(title="AI Research System")
 class ResearchRequest(BaseModel):
     query: str
 
+class FollowUpRequest(BaseModel):
+    question: str
+
 class ResearchJob:
     def __init__(self):
         self.state = State()
@@ -364,6 +367,15 @@ Beyond molecular design, AI optimizes the clinical trial phase by structuring pa
                 with self.lock:
                     self.state.presentation = demo_slides
                 
+                # Vectorize the demo report so follow-up RAG questions work on it
+                try:
+                    from src.agents.vector_db import splitter, db
+                    chunks = splitter.split_text(report)
+                    db.add_texts(chunks)
+                    self.log("Demo report vectorized successfully for Q&A.")
+                except Exception as e:
+                    self.log(f"Warning: Demo report vectorization failed: {e}")
+
                 safe_query = "".join([c if c.isalnum() else "_" for c in query])
                 pdf_name = f"research_{safe_query}.pdf"
                 generate_pdf(self.state, pdf_name)
@@ -456,6 +468,19 @@ Beyond molecular design, AI optimizes the clinical trial phase by structuring pa
 
 # Global job instance
 job = ResearchJob()
+
+@app.post("/api/follow-up")
+def ask_follow_up(request: FollowUpRequest):
+    if not request.question.strip():
+        raise HTTPException(status_code=400, detail="Question cannot be empty.")
+    try:
+        from src.agents.rag import retreive_data, ask_llm
+        context = retreive_data(request.question)
+        answer = ask_llm(request.question, context)
+        return {"answer": answer}
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/research")
 def start_research(request: ResearchRequest, background_tasks: BackgroundTasks):

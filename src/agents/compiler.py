@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from models.state import State
 import os
 import hashlib
+from src.agents.vector_db import splitter, db
 
 from cache.redis import redis_client
 
@@ -67,6 +68,9 @@ Return ONLY the Markdown content. Do not wrap the output in triple backticks. Do
         )
         response = agent.invoke({"messages": prompt})
         state.report = response['messages'][-1].content
+        report = state.report
+        chunks = splitter.split_text(report)
+        db.add_texts(chunks)
         print(f"Compiler: Compiled a report of {len(state.report)} characters.")
         redis_query = hashlib.sha256(state.query.encode()).hexdigest()
         redis_client.set(redis_query,state.report)

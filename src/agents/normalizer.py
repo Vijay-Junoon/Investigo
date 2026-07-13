@@ -73,12 +73,12 @@ Instructions:
 Generate:
 
 Summary
-- 2–4 sentences
-- 60–120 words
+- 4–6 sentences
+- 90–150 words
 - Self-contained
 
 Key Points
-- 3–6 bullet points
+- 5–8 bullet points
 - Each bullet should describe ONE unique idea.
 - Avoid repeating the summary.
 - Keep each bullet under 25 words.

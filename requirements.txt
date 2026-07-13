@@ -10,3 +10,7 @@ uvicorn
 reportlab
 python-pptx
 redis[hiredis]
+langchain-huggingface
+sentence-transformers
+langchain-chroma
+langchain-text-splitters
