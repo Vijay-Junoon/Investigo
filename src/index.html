@@ -295,8 +295,60 @@
 
     </aside>
 
+    <!-- Right Statistics Panel -->
+    <aside id="rightSidebar"
+        class="fixed right-0 top-0 h-full w-sidebar-width bg-surface-container-low/60 backdrop-blur-2xl border-l border-white/5 shadow-2xl flex flex-col py-8 z-40 pt-28 flex">
+        <div class="px-6 mb-8">
+            <h2 class="text-lg font-semibold text-primary tracking-tight">Research Stats</h2>
+            <p id="statsSubtext" class="text-xs text-on-surface-variant opacity-70">Active session metrics</p>
+        </div>
+
+        <!-- Stats Group -->
+        <div class="px-6 space-y-4">
+            <!-- Sources Card -->
+            <div class="bg-white/[0.02] border border-white/5 rounded-xl p-4 flex flex-col justify-between hover:border-primary/20 hover:bg-white/[0.04] transition-all duration-300">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Sources</span>
+                    <span class="material-symbols-outlined text-primary text-sm">database</span>
+                </div>
+                <span id="statSources" class="text-3xl font-extrabold text-white tracking-tight">0</span>
+            </div>
+
+            <!-- Searches Card -->
+            <div class="bg-white/[0.02] border border-white/5 rounded-xl p-4 flex flex-col justify-between hover:border-primary/20 hover:bg-white/[0.04] transition-all duration-300">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Searches</span>
+                    <span class="material-symbols-outlined text-primary text-sm">radar</span>
+                </div>
+                <span id="statSearches" class="text-3xl font-extrabold text-white tracking-tight">0</span>
+            </div>
+
+            <!-- Time Card -->
+            <div class="bg-white/[0.02] border border-white/5 rounded-xl p-4 flex flex-col justify-between hover:border-primary/20 hover:bg-white/[0.04] transition-all duration-300">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Time</span>
+                    <span class="material-symbols-outlined text-primary text-sm">schedule</span>
+                </div>
+                <span id="statTime" class="text-3xl font-extrabold text-white tracking-tight">0s</span>
+            </div>
+        </div>
+
+        <!-- Agent Insights / Live Status Info -->
+        <div class="px-6 mt-6 flex-1 flex flex-col justify-end">
+            <div class="p-5 rounded-xl bg-primary/5 border border-primary/10 teal-glow">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="material-symbols-outlined text-primary text-sm">lightbulb</span>
+                    <h4 class="text-[10px] font-bold uppercase tracking-widest text-primary">Agent Insights</h4>
+                </div>
+                <p id="statsAgentInsights" class="text-xs text-on-surface leading-relaxed italic">
+                    "No active research session. Enter a topic in the main panel to begin."
+                </p>
+            </div>
+        </div>
+    </aside>
+
     <!-- Main Content Area -->
-    <main class="ml-sidebar-width pt-28 px-margin-desktop pb-32 min-h-screen">
+    <main class="ml-sidebar-width mr-sidebar-width pt-28 px-margin-desktop pb-32 min-h-screen">
         <div class="max-w-container-max mx-auto">
 
             <!-- State: Welcome Screen -->
@@ -359,6 +411,12 @@
                     <button id="tab-evidence"
                         class="px-5 py-2.5 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all"
                         onclick="switchTab('evidence')">Retrieved Sources</button>
+                    <button id="tab-graph"
+                        class="px-5 py-2.5 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all flex items-center gap-1.5"
+                        onclick="switchTab('graph')">
+                        <span class="material-symbols-outlined text-sm">hub</span>
+                        Evidence Graph
+                    </button>
                     <button id="tab-qa"
                         class="px-5 py-2.5 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-all flex items-center gap-1.5"
                         onclick="switchTab('qa')">
@@ -458,7 +516,33 @@
                         </div>
                     </div>
 
-                    <!-- Tab 4: Interactive Q&A -->
+                    <!-- Tab 4: Evidence Graph -->
+                    <div id="pane-graph" class="tab-pane hidden space-y-6">
+                        <div class="glass-card rounded-3xl p-8 md:p-12 relative overflow-hidden min-h-[600px]">
+                            <!-- Background glow decoration -->
+                            <div class="absolute top-0 right-0 w-96 h-96 bg-primary/5 blur-[120px] rounded-full -mr-48 -mt-48 pointer-events-none"></div>
+                            
+                            <div class="relative z-10 flex flex-col md:flex-row gap-8">
+                                <!-- Claims List (Left Column) -->
+                                <div class="w-full md:w-1/3 flex flex-col gap-3">
+                                    <h3 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-2">Key Research Claims</h3>
+                                    <div id="claimsListContainer" class="space-y-3 max-h-[500px] overflow-y-auto pr-2">
+                                        <!-- Dynamically populated claims -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Graph Flow (Right Column) -->
+                                <div class="w-full md:w-2/3 border-t md:border-t-0 md:border-l border-white/5 pt-6 md:pt-0 md:pl-8">
+                                    <h3 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-6">Lineage & Verification Path (Click to expand)</h3>
+                                    <div id="graphFlowContainer" class="flex flex-col items-center py-4 space-y-3">
+                                        <!-- Dynamically generated graph nodes -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 5: Interactive Q&A -->
                     <div id="pane-qa" class="tab-pane hidden space-y-6">
                         <div
                             class="glass-card rounded-3xl p-8 md:p-12 relative overflow-hidden flex flex-col min-h-[600px]">
@@ -579,6 +663,9 @@
         let pollInterval = null;
         let runningQuery = false;
         let lastLogCount = 0;
+        let researchStartTime = null;
+        let timerInterval = null;
+        let evidenceGraphsData = [];
 
         function resetToWelcome() {
             if (runningQuery) return;
@@ -598,6 +685,23 @@
             document.getElementById('agendaList').innerHTML = '<div class="text-xs text-on-surface-variant italic opacity-60">Agenda will generate on search.</div>';
             resetStepper();
             clearQaChat();
+
+            // Reset stats panel
+            document.getElementById('statSources').innerText = '0';
+            document.getElementById('statSearches').innerText = '0';
+            document.getElementById('statTime').innerText = '0s';
+            document.getElementById('statsAgentInsights').innerText = '"No active research session. Enter a topic in the main panel to begin."';
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            // Clear Evidence Graph
+            evidenceGraphsData = [];
+            const claimsList = document.getElementById('claimsListContainer');
+            if (claimsList) claimsList.innerHTML = '';
+            const graphFlow = document.getElementById('graphFlowContainer');
+            if (graphFlow) graphFlow.innerHTML = '';
         }
 
         function resetStepper() {
@@ -679,6 +783,19 @@
             lastLogCount = 0;
             resetStepper();
 
+            // Reset and start stats panel
+            document.getElementById('statSources').innerText = '0';
+            document.getElementById('statSearches').innerText = '0';
+            document.getElementById('statTime').innerText = '0s';
+            document.getElementById('statsAgentInsights').innerText = '"Research session started. Decomposing topic and initializing agents..."';
+            
+            researchStartTime = Date.now();
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const elapsed = Date.now() - researchStartTime;
+                document.getElementById('statTime').innerText = formatDuration(elapsed);
+            }, 1000);
+
             try {
                 const response = await fetch('/api/research', {
                     method: 'POST',
@@ -709,25 +826,50 @@
                 updateLogs(data.logs);
                 updateAgenda(data.tasks);
 
-                // Update Loading UI messages
+                // Update dynamic stats
+                document.getElementById('statSources').innerText = data.evidence_count;
+                document.getElementById('statSearches').innerText = data.tasks.length;
+
+                // Update Loading UI messages & Agent Insights
                 if (data.status === 'planning') {
                     document.getElementById('loaderStatus').innerText = "Planning: Generating research subtopics...";
+                    document.getElementById('statsAgentInsights').innerText = '"Planning phase: Decomposing research query into structured subtopics..."';
                 } else if (data.status === 'searching') {
                     document.getElementById('loaderStatus').innerText = `Searching: Executing Tavily queries (${data.evidence_count} results)...`;
+                    document.getElementById('statsAgentInsights').innerText = '"Searching phase: Querying search engines and extracting high-relevance pages..."';
                 } else if (data.status === 'normalizing') {
                     document.getElementById('loaderStatus').innerText = `Synthesis: Condensing information (${data.normalized_count}/${data.tasks.length} topics)...`;
+                    document.getElementById('statsAgentInsights').innerText = '"Synthesis phase: Extracting key insights, validating data, and structuring sections..."';
                 } else if (data.status === 'compiling') {
                     document.getElementById('loaderStatus').innerText = "Compiling: Generating structured markdown dossier...";
+                    document.getElementById('statsAgentInsights').innerText = '"Compilation phase: Structuring final markdown dossier and drafting summary..."';
                 } else if (data.status === 'pdf_generation') {
                     document.getElementById('loaderStatus').innerText = "Finishing: Rendering PDF report layout...";
+                    document.getElementById('statsAgentInsights').innerText = '"Finalizing: Generating PowerPoint slides and PDF summary dossier..."';
                 }
 
                 if (data.status === 'completed') {
                     clearInterval(pollInterval);
+                    if (timerInterval) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                    }
+                    if (data.elapsed_time !== undefined) {
+                        document.getElementById('statTime').innerText = formatSeconds(data.elapsed_time);
+                    }
+                    document.getElementById('statsAgentInsights').innerText = '"Research dossier successfully compiled. Ready to download or explore via Q&A."';
                     document.getElementById('agendaSubtext').innerText = "Dossier Compiled";
                     await renderResults();
                 } else if (data.status === 'failed') {
                     clearInterval(pollInterval);
+                    if (timerInterval) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                    }
+                    if (data.elapsed_time !== undefined) {
+                        document.getElementById('statTime').innerText = formatSeconds(data.elapsed_time);
+                    }
+                    document.getElementById('statsAgentInsights').innerText = '"Pipeline failed. Please check backend console logs for details."';
                     alert("Critical Error: Pipeline halted. Check terminal console.");
                     resetToWelcome();
                 }
@@ -918,6 +1060,10 @@
                 } else {
                     tagsBox.innerHTML = '<span class="text-xs text-on-surface-variant italic">No tags.</span>';
                 }
+
+                // 6. Render Evidence Graph
+                evidenceGraphsData = data.evidence_graphs || [];
+                populateClaimsList(evidenceGraphsData);
 
                 // Transition screen views
                 document.getElementById('state-loading').style.display = 'none';
@@ -1126,6 +1272,129 @@
             }
 
             container.scrollTop = container.scrollHeight;
+        }
+
+        function formatDuration(ms) {
+            const totalSecs = Math.floor(ms / 1000);
+            const m = Math.floor(totalSecs / 60);
+            const s = totalSecs % 60;
+            return m > 0 ? `${m}m ${s}s` : `${s}s`;
+        }
+
+        function formatSeconds(secs) {
+            const m = Math.floor(secs / 60);
+            const s = secs % 60;
+            return m > 0 ? `${m}m ${s}s` : `${s}s`;
+        }
+
+        function populateClaimsList(graphs) {
+            const list = document.getElementById('claimsListContainer');
+            if (!list) return;
+            list.innerHTML = '';
+            
+            if (!graphs || graphs.length === 0) {
+                list.innerHTML = '<div class="text-xs text-on-surface-variant italic">No claims generated yet.</div>';
+                return;
+            }
+
+            graphs.forEach((graph, idx) => {
+                const item = document.createElement('button');
+                item.className = `w-full text-left p-4 rounded-xl border border-white/5 text-xs hover:bg-white/5 hover:border-primary/30 transition-all text-on-surface flex items-start gap-2.5 ${idx === 0 ? 'bg-primary/5 border-primary/20 text-primary' : 'bg-white/[0.01]'}`;
+                item.id = `claim-btn-${idx}`;
+                item.onclick = () => selectClaim(idx);
+
+                item.innerHTML = `
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0 shadow-[0_0_6px_#2dd4bf]"></span>
+                    <span class="font-medium leading-relaxed">${graph.claim.title}</span>
+                `;
+
+                list.appendChild(item);
+            });
+
+            // Auto-select first claim
+            selectClaim(0);
+        }
+
+        function selectClaim(idx) {
+            // Update active states
+            document.querySelectorAll('[id^="claim-btn-"]').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = "w-full text-left p-4 rounded-xl border border-primary/20 text-xs bg-primary/5 hover:bg-primary/10 transition-all text-primary flex items-start gap-2.5";
+                } else {
+                    btn.className = "w-full text-left p-4 rounded-xl border border-white/5 text-xs bg-white/[0.01] hover:bg-white/5 hover:border-primary/30 transition-all text-on-surface flex items-start gap-2.5";
+                }
+            });
+
+            renderEvidenceGraph(idx);
+        }
+
+        function renderEvidenceGraph(claimIndex) {
+            const container = document.getElementById('graphFlowContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            const graph = evidenceGraphsData[claimIndex];
+            if (!graph) {
+                container.innerHTML = '<div class="text-xs text-on-surface-variant italic">Select a claim to view its verification path.</div>';
+                return;
+            }
+
+            const levels = [
+                { key: 'claim', label: 'Claim', icon: 'campaign', title: graph.claim.title, desc: graph.claim.description },
+                { key: 'paper', label: 'Paper', icon: 'article', title: graph.paper.title, desc: graph.paper.description + (graph.paper.venue ? ` <br><span class="text-primary/70 font-semibold mt-1 block">${graph.paper.venue}</span>` : '') },
+                { key: 'dataset', label: 'Dataset', icon: 'database', title: graph.dataset.title, desc: graph.dataset.description },
+                { key: 'author', label: 'Author', icon: 'school', title: graph.author.name, desc: graph.author.description },
+                { key: 'institution', label: 'Institution', icon: 'domain', title: graph.institution.name, desc: graph.institution.description },
+                { key: 'citations', label: 'Citation Count', icon: 'trending_up', title: graph.citations.count, desc: graph.citations.description }
+            ];
+
+            levels.forEach((level, idx) => {
+                const node = document.createElement('div');
+                node.className = "w-full max-w-md bg-[#1c1b1b]/50 border border-white/5 rounded-xl p-4 cursor-pointer hover:border-primary/40 hover:bg-white/[0.02] transition-all duration-300 glass-card relative";
+                node.onclick = () => toggleNodeDetails(idx);
+
+                node.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+                                <span class="material-symbols-outlined text-base">${level.icon}</span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-bold text-primary/70 uppercase tracking-widest block">${level.label}</span>
+                                <span class="text-xs font-semibold text-white mt-0.5 block leading-snug">${level.title}</span>
+                            </div>
+                        </div>
+                        <span id="node-arrow-${idx}" class="material-symbols-outlined text-on-surface-variant text-sm transition-transform duration-300">expand_more</span>
+                    </div>
+                    <div id="node-details-${idx}" class="hidden mt-3 pt-3 border-t border-white/5 text-xs text-on-surface-variant leading-relaxed">
+                        ${level.desc}
+                    </div>
+                `;
+
+                container.appendChild(node);
+
+                if (idx < levels.length - 1) {
+                    const arrow = document.createElement('div');
+                    arrow.className = "flex items-center justify-center my-1.5";
+                    arrow.innerHTML = `<span class="material-symbols-outlined text-primary/40 text-base animate-pulse">arrow_downward</span>`;
+                    container.appendChild(arrow);
+                }
+            });
+        }
+
+        function toggleNodeDetails(idx) {
+            const details = document.getElementById(`node-details-${idx}`);
+            const arrow = document.getElementById(`node-arrow-${idx}`);
+            if (details) {
+                const isHidden = details.classList.contains('hidden');
+                if (isHidden) {
+                    details.classList.remove('hidden');
+                    arrow.style.transform = 'rotate(180deg)';
+                } else {
+                    details.classList.add('hidden');
+                    arrow.style.transform = 'rotate(0deg)';
+                }
+            }
         }
     </script>
 </body>
