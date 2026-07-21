@@ -22,6 +22,7 @@ class Slide(BaseModel):
   layout: str = "content" # title, content, split, highlights, conclusion
 
 class State(BaseModel):
+  project_id: str = ""
   query: str = ""
   tasks: list[str] = Field(default_factory=list)
   evidence: list[Evidence] = Field(default_factory=list)

@@ -6,9 +6,10 @@ import os
 RAG_AGENT_KEY = os.environ['RAG_AGENT_KEY']
 
 
-def retreive_data(query):
+def retreive_data(query, project_id=None):
+    filter_dict = {"project_id": str(project_id)} if project_id else None
     docs = db.similarity_search(
-        query, k=4
+        query, k=4, filter=filter_dict
     )
     context = "\n".join(doc.page_content for doc in docs)
     return context

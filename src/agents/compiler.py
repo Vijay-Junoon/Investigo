@@ -70,7 +70,8 @@ Return ONLY the Markdown content. Do not wrap the output in triple backticks. Do
         state.report = response['messages'][-1].content
         report = state.report
         chunks = splitter.split_text(report)
-        db.add_texts(chunks)
+        metadatas = [{"project_id": state.project_id} for _ in chunks] if state.project_id else None
+        db.add_texts(chunks, metadatas=metadatas)
         print(f"Compiler: Compiled a report of {len(state.report)} characters.")
         redis_query = hashlib.sha256(state.query.encode()).hexdigest()
         redis_client.set(redis_query,state.report)

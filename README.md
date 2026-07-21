@@ -30,17 +30,44 @@ Introduced semantic optimizations, slides exports, interactive follow-ups, and a
 
 ---
 
+## 🎨 Phase Three: UI Revamp, User Account System, and Research History Project Workspace
+**Status:** Completed  
+**Completion Date:** July 21, 2026  
+Introduced a full UI/UX revamp, secure user authentication system, and persistent multi-project research workspace.
+
+### Key Additions:
+* **UI/UX Revamp:** Re-engineered single-page application dashboard featuring modern typography (*Manrope*, *Inter*, *Geist Mono*), dynamic noise overlay texture, translucent glassmorphism panels (`backdrop-blur`), top-lit border treatments, vibrant Emerald/Teal status indicators, and responsive workspace layouts.
+* **User Account & Auth System:** Implemented full user authentication backed by PostgreSQL and **SQLAlchemy ORM**. Features secure password hashing with `bcrypt` and HTTP-Only JWT session cookies (`access_token`, HS256 algorithm). Includes user registration, login, logout, and auth state persistence.
+* **Research History & Project Workspace Concept:** Transformed single-session execution into a multi-project workspace architecture. Users maintain a personal research history drawer in the left navigation sidebar. Each project persists its full state—including query tasks, raw web evidence, normalized summaries, compiled markdown report, presentation slides, background execution logs, and elapsed time—as structured JSONB records.
+* **Project-Grounded Vector RAG:** Upgraded vector retrieval in Chroma to support metadata filtering by `project_id`. Follow-up Q&A queries are strictly context-isolated to the active research project workspace.
+
+---
+
 ## 📐 System Architecture
 
-Below is the conceptual architecture of the Investigo multi-agent pipeline:
+Below is the updated conceptual system architecture of the Investigo platform:
 
 ![Investigo System Architecture](architecture.png)
 
-The system coordinates information flow between dedicated agent components:
-* **Plan Agent (Agent 1):** Accepts the research query and breaks it down into granular sub-tasks.
-* **Search Agent (Agent 2):** Performs parallel web searches for each sub-task to retrieve raw text evidence.
-* **Normalizer Agent (Agent 3):** Normalizes and synthesizes the raw evidence into structured summaries and key takeaways, returning them to the orchestrator.
-* **Q&A & Presentation Agents (Agent 4):** Vectorizes final reports for context-aware Q&A and designs presentation layouts.
+The system coordinates end-to-end execution across the following stages and components:
+
+1. **Authentication Layer (`mail, pwd`):**
+   * Handles user login and account creation via FastAPI JWT authentication (`access_token` cookie) backed by PostgreSQL & SQLAlchemy (`User` table).
+2. **Project Workspace Selection (`History / New`):**
+   * Users can select an existing project from their research history or initialize a new research project workspace (`Project` table).
+3. **Query Ingestion & Caching Check (`Check Cache`):**
+   * Evaluates incoming research queries against **Redis** (exact prompt matching) and **Chroma Vector DB** (semantic similarity matches).
+   * **Cache Hit (Yes):** Directly routes cached dossiers to the **Format & Display** engine for immediate presentation.
+   * **Cache Miss (No):** Hands off execution to the **Orchestrator**.
+4. **Orchestrator & Distributed Agent Execution:**
+   * **Planner Agent:** Decomposes the master research topic into discrete, targeted sub-tasks.
+   * **Searcher Agent:** Executes parallel web searches using the **Tavily API** for each sub-task to retrieve raw evidence.
+   * **Normalizer Agent:** Synthesizes raw text into structured summaries and key takeaways, returning normalized data to the orchestrator.
+5. **Format, Display & Downstream Engines:**
+   * **Store Cache:** Saves finalized research dossiers back to Redis and vector storage.
+   * **Interactive Web Dashboard:** Renders formatted markdown reports, research stats, evidence graphs, and source citations.
+   * **Follow-up Agent (RAG):** Answers context-grounded queries filtered by `project_id`.
+   * **PDF / PPTX / HTML Presentation Engines:** Compiles downloadable publication-grade PDF documents, PowerPoint slides, and web presentations.
 
 ---
 
@@ -48,16 +75,17 @@ The system coordinates information flow between dedicated agent components:
 
 Investigo is fully operational with the following core modules:
 
-### 1. UI Dashboard & Sidebar Elements
-* **True Void Dark Mode:** Premium, responsive dashboard with a deep black theme (`#0A0A0A`), glassmorphism panels, teal accent glows (`#2dd4bf`), and custom micro-animations (e.g., active agent pulsing).
-* **Research Stats Panel (Right Sidebar):** Tracks active session metrics: Sources count, Searches count, and a real-time ticking elapsed timer.
+### 1. Modern UI Dashboard & Workspace Layout
+* **True Void Dark Mode & Aesthetics:** Premium, responsive dashboard with a deep black theme (`#131313`), glassmorphism panels, top-lit border highlights, teal accent glows (`#10b981`), and custom micro-animations (e.g., active agent pulsing, live research progress).
+* **Research History Workspace (Left Navigation Drawer):** Interactive drawer listing all past research projects for the logged-in user, complete with real-time status badges, search query summaries, timestamp sorting, and one-click workspace switching.
+* **Research Stats Panel (Right Sidebar):** Tracks active session metrics: Sources count, Searches count, and a real-time ticking elapsed timer synced with project execution state.
 * **In-Browser Markdown Renderer:** Dynamically parses and renders the compiled markdown dossier utilizing `marked.min.js` with bespoke styling for headings, lists, links, blockquotes, and tables.
 * **Evidence Graph Tab:** Renders expandable cascading cards tracing claim lineages from claims down to databases, research authors, universities, and citation statistics.
 * **Sources & Citations Tab:** Displays a clean list of all gathered web references with title links, URLs, and custom relevance scores.
-* **Interactive Q&A Panel:** An in-app chat interface grounded in the report's Chroma vector database.
+* **Interactive Q&A Panel:** An in-app chat interface grounded in the active project's Chroma vector database.
 
-### 2. Multi-Agent Pipeline Engine 
-Orchestrates a robust 5-phase execution flow running asynchronously in the background:
+### 2. Multi-Agent Pipeline Engine & Persistence
+Orchestrates a robust 5-phase execution flow running asynchronously in the background with PostgreSQL database state synchronization:
 * **Phase 1: Planning Agent ([planner.py](file:///c:/Users/vijay/Desktop/Research%20Agent/src/agents/planner.py))**
   * Uses **Groq's Llama 3.3-70B** to break down research queries into 8 to 20 distinct, non-overlapping sub-topics suited for web queries.
 * **Phase 2: Search Agent ([searcher.py](file:///c:/Users/vijay/Desktop/Research%20Agent/src/agents/searcher.py))**
@@ -90,18 +118,19 @@ Research Agent/
 ├── notebooks/
 │   └── workspace.ipynb       # Jupyter notebook workspace
 ├── src/
-│   ├── index.html            # Frontend SPA Web Dashboard
+│   ├── db.py                 # SQLAlchemy ORM schemas (User, Project) & bcrypt password hashing
+│   ├── index.html            # Frontend SPA Web Dashboard with Auth & History Drawer
 │   ├── pdf_generator.py      # Custom ReportLab PDF styling engine
 │   ├── pptx_generator.py     # python-pptx PowerPoint compiler
 │   ├── html_presentation_generator.py # HTML slides compiler
-│   ├── server.py             # FastAPI App, REST endpoints, and pipeline execution
+│   ├── server.py             # FastAPI App, JWT Auth middleware, Project Workspace APIs & Background Pipeline
 │   └── agents/
 │       ├── __init__.py
 │       ├── planner.py        # Planning agent logic (Groq / Llama-3.3-70B)
 │       ├── searcher.py       # Parallel searcher using Tavily API
 │       ├── normalizer.py     # Content synthesis agents with key rotation
 │       ├── compiler.py       # Master synthesis and compiling agent
-│       ├── rag.py            # RAG question answering engine
+│       ├── rag.py            # RAG Q&A engine with per-project vector filtering
 │       ├── vector_db.py      # Chroma Vector DB setup & embeddings loader
 │       └── presentation_generator.py # Presentation outlines generator agent
 ```
@@ -112,22 +141,37 @@ Research Agent/
 
 FastAPI exposes the following RESTful interface:
 
+### User Authentication Endpoints
+* **`POST /api/auth/register`**
+  * Registers a new user account.
+  * **Payload:** `{"email": "<email>", "password": "<password>"}`
+* **`POST /api/auth/login`**
+  * Authenticates user and sets HTTP-Only JWT `access_token` cookie.
+  * **Payload:** `{"email": "<email>", "password": "<password>"}`
+* **`POST /api/auth/logout`**
+  * Clears authentication session cookie.
+* **`GET /api/auth/me`**
+  * Returns active user profile information (`id`, `email`).
+
+### Project Workspace & Research Endpoints
+* **`GET /api/projects`**
+  * Lists all research projects belonging to the authenticated user, ordered by creation timestamp.
+* **`GET /api/projects/{project_id}`**
+  * Retrieves complete project workspace details (tasks, evidence, normalized content, report, presentation slides, execution logs).
+* **`GET /api/projects/{project_id}/status`**
+  * Retrieves real-time pipeline status, progress percentage, log streams, and elapsed time for a specific project.
 * **`POST /api/research`**
-  * Initiates a background research process.
+  * Initiates a background research process tied to a new project instance for the logged-in user.
   * **Payload:** `{"query": "<search_query>"}`
-* **`GET /api/status`**
-  * Retrieves real-time pipeline status, progress percentage, log streams, sub-tasks, and elapsed time.
-* **`GET /api/report`**
-  * Retrieves the synthesized report, evidence sets, and interactive evidence graph metrics.
 * **`POST /api/follow-up`**
-  * Submits follow-up questions to the grounded RAG assistant.
-  * **Payload:** `{"question": "<question>"}`
-* **`GET /api/download-pdf`**
-  * Serves the generated PDF file stream.
-* **`GET /api/download-pptx`**
-  * Serves the generated PowerPoint `.pptx` presentation.
-* **`GET /api/download-html-presentation`**
-  * Serves the generated HTML slide deck.
+  * Submits follow-up questions to the grounded RAG assistant for a target project.
+  * **Payload:** `{"project_id": <int>, "question": "<question>"}`
+* **`GET /api/download-pdf?project_id=<id>`**
+  * Serves the generated PDF file stream for the specified project.
+* **`GET /api/download-pptx?project_id=<id>`**
+  * Serves the generated PowerPoint `.pptx` presentation for the specified project.
+* **`GET /api/download-html-presentation?project_id=<id>`**
+  * Serves the generated HTML slide deck for the specified project.
 * **`GET /`**
   * Serves the frontend single-page web dashboard.
 
@@ -138,6 +182,7 @@ FastAPI exposes the following RESTful interface:
 ### 1. Prerequisites
 * Python 3.10 or higher.
 * An active internet connection.
+* PostgreSQL database instance running locally or hosted remotely.
 * Redis server (running locally for caching).
 
 ### 2. Install Dependencies
@@ -146,12 +191,21 @@ pip install -r requirements.txt
 ```
 
 ### 3. Environment Configuration
-Create a `.env` file in the root directory and populate it with your API credentials:
+Create a `.env` file in the root directory and populate it with your configuration and API credentials:
 ```env
-# Tavily API Key for Searcher
+# Database Connection (PostgreSQL)
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/investigo
+
+# JWT Authentication Secret Key
+JWT_SECRET=your_secure_jwt_secret_key_here
+
+# Groq API Key for RAG Agent
+RAG_AGENT_KEY=gsk_your-api-key-here
+
+# Tavily API Key for Searcher Agent
 TAVILY_API_KEY=tvly-your-api-key-here
 
-# Main Groq API Key
+# Main Groq API Key for Planner & Compiler
 GROQ_API_KEY=gsk_your-api-key-here
 
 # Optional: Rotating keys for Normalizer agents to scale concurrent traffic
@@ -167,4 +221,5 @@ Launch the application by running:
 ```bash
 python main.py
 ```
-The server launches at `http://localhost:8000`. Navigate to this URL in your web browser to interact with the dashboard.
+The server launches at `http://localhost:8000`. Navigate to this URL in your web browser to sign up, log in, and manage your research workspace.
+
